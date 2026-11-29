@@ -11,11 +11,11 @@ load_dotenv()
 # Initialize Redis connection
 # In a distributed setup, ensure this points to your central Redis instance
 redis_client = redis.Redis(
-    host=os.getenv('redis_host', ''), 
-    port=int(os.getenv('redis_port', 0)), 
+    host=os.getenv('redis_host', ''),
+    port=int(os.getenv('redis_port', 0)),
     db=int(os.getenv('redis_db', -1))
 )
-CHANNEL_NAME = os.getenv('channel_name')
+CHANNEL_NAME = os.getenv('channel_name', '')
 
 class WebsiteUser(HttpUser):
     @task

@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "jest"
+    "test": "jest",
+    "runServer": "ts-node src/server_app/Launcher.ts"
   },
   "keywords": [],
   "author": "",

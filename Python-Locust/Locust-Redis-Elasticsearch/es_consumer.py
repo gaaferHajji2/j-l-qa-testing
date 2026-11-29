@@ -57,6 +57,16 @@ def main():
                     
             except json.JSONDecodeError:
                 print("Received invalid JSON from Redis")
+            except KeyboardInterrupt:
+                print("\nShutdown signal received. Flushing remaining logs...")
+            finally:
+                # This block runs whether we exit normally or via Ctrl+C
+                if batch:
+                    bulk_index_to_es(batch)
+                    print(f"Final flush complete. {len(batch)} remaining logs indexed.")
+                
+                pubsub.unsubscribe()
+                print("Consumer stopped.")
 
 if __name__ == "__main__":
     # Ensure the index exists with proper mapping before starting

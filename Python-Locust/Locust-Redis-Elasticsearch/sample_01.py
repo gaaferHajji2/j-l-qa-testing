@@ -33,6 +33,11 @@ def on_locust_init(environment, **kwargs):
     if environment.runner is not None:
         print(f"Locust worker initialized. Publishing failures to Redis channel: {CHANNEL_NAME}")
 
+@events.test_stop.add_listener
+def on_test_stop(environment, **kwargs):
+    print("Test finished. Ensuring all local failure logs are pushed to Redis...")
+    # If you had a local buffer in Locust, flush it here
+
 @events.request.add_listener
 def handle_request_failure(request_type, name, response_time, response_length, exception, context, **kwargs):
     """

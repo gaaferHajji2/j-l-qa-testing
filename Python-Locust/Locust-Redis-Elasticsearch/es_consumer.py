@@ -12,10 +12,17 @@ ES_HOST = os.getenv('es_host', '')
 INDEX_NAME = "locust-failures"
 BATCH_SIZE = int(os.getenv('batch_size', -1))
 FLUSH_INTERVAL = int(os.getenv('flush_interval', -1)) # seconds
+ELASTIC_USER = os.getenv('elastic_user', '')
+PASSWORD = os.getenv('password', '')
 
 # Initialize Clients
 r = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, decode_responses=True)
-es = Elasticsearch([ES_HOST])
+es = Elasticsearch(
+    hosts=['https://localhost:9200'], 
+    basic_auth=(ELASTIC_USER, PASSWORD),
+    verify_certs=False,
+    ssl_show_warn=False
+)
 
 def bulk_index_to_es(batch):
     """Send a batch of documents to Elasticsearch."""

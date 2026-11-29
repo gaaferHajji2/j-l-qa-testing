@@ -57,31 +57,32 @@ def main():
     batch = []
     last_flush = time.time()
 
-    for message in pubsub.listen():
-        if message['type'] == 'message':
-            try:
-                data = json.loads(message['data'])
-                batch.append(data)
-                
-                # Check if we should flush based on size or time
-                now = time.time()
-                if len(batch) >= BATCH_SIZE or (now - last_flush) >= FLUSH_INTERVAL:
-                    bulk_index_to_es(batch)
-                    batch = []
-                    last_flush = now
+    try:
+        for message in pubsub.listen():
+            try: 
+                if message['type'] == 'message':
                     
+                    data = json.loads(message['data'])
+                    batch.append(data)
+                        
+                    # Check if we should flush based on size or time
+                    now = time.time()
+                    if len(batch) >= BATCH_SIZE or (now - last_flush) >= FLUSH_INTERVAL:
+                        bulk_index_to_es(batch)
+                        batch = []
+                        last_flush = now   
             except json.JSONDecodeError:
                 print("Received invalid JSON from Redis")
-            except KeyboardInterrupt:
-                print("\nShutdown signal received. Flushing remaining logs...")
-            finally:
-                # This block runs whether we exit normally or via Ctrl+C
-                if batch:
-                    bulk_index_to_es(batch)
-                    print(f"Final flush complete. {len(batch)} remaining logs indexed.")
-                
-                pubsub.unsubscribe()
-                print("Consumer stopped.")
+    except KeyboardInterrupt:
+        print("\nShutdown signal received. Flushing remaining logs...")
+    finally:
+        # This block runs whether we exit normally or via Ctrl+C
+        if batch:
+            bulk_index_to_es(batch)
+            print(f"Final flush complete. {len(batch)} remaining logs indexed.")
+                    
+            pubsub.unsubscribe()
+            print("Consumer stopped.")
 
 if __name__ == "__main__":
     # Ensure the index exists with proper mapping before starting

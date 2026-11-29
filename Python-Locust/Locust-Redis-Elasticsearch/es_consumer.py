@@ -10,8 +10,8 @@ REDIS_PORT = int(os.getenv('redis_port', 0))
 CHANNEL_NAME = os.getenv('channel_name', '')
 ES_HOST = os.getenv('es_host', '')
 INDEX_NAME = "locust-failures"
-BATCH_SIZE = int(os.getenv('batch_size'), -1)
-FLUSH_INTERVAL = int(os.getenv('flush_interval'), -1) # seconds
+BATCH_SIZE = int(os.getenv('batch_size', -1))
+FLUSH_INTERVAL = int(os.getenv('flush_interval', -1)) # seconds
 
 # Initialize Clients
 r = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, decode_responses=True)

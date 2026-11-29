@@ -3,22 +3,30 @@ import json
 import time
 import redis
 from elasticsearch import Elasticsearch, helpers
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Configuration
 REDIS_HOST = os.getenv('redis_host', '')
 REDIS_PORT = int(os.getenv('redis_port', 0))
 CHANNEL_NAME = os.getenv('channel_name', '')
 ES_HOST = os.getenv('es_host', '')
-INDEX_NAME = "locust-failures"
+INDEX_NAME = os.getenv('index_name', '')
 BATCH_SIZE = int(os.getenv('batch_size', -1))
 FLUSH_INTERVAL = int(os.getenv('flush_interval', -1)) # seconds
 ELASTIC_USER = os.getenv('elastic_user', '')
 PASSWORD = os.getenv('password', '')
 
 # Initialize Clients
-r = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, decode_responses=True)
+r = redis.Redis(
+    host=REDIS_HOST, 
+    port=REDIS_PORT, 
+    db=int(os.getenv('redis_db', -1)), 
+    decode_responses=True
+)
 es = Elasticsearch(
-    hosts=['https://localhost:9200'], 
+    hosts=[ES_HOST], 
     basic_auth=(ELASTIC_USER, PASSWORD),
     verify_certs=False,
     ssl_show_warn=False

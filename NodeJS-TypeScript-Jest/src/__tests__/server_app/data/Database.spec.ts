@@ -42,4 +42,10 @@ describe("Database test suite", () => {
         expect(t1).toEqual(JafarId)
         expect(await sut.getAllElements()).toContainEqual({ id: JafarId, name: "Jafar Loka", age: 26})
     })
+
+    it('Get element after insert -- With Mocking', async () => {
+        jest.spyOn(Jafar_Test, 'generateRandomId').mockImplementationOnce(() => JafarId)
+        let t1 = await sut.insert({ id: '', name: "Jafar Loka", age: 26})
+        expect(await sut.getBy('id', JafarId)).toEqual({ id: JafarId, name: "Jafar Loka", age: 26})
+    })
 })

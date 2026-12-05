@@ -3,7 +3,7 @@ const { createDefaultPreset } = require("ts-jest");
 const tsJestTransformCfg = createDefaultPreset().transform;
 
 const baseDir = '<rootDir>/src/app'
-const baseTestDir = '<rootDir>/src/__tests__'
+const baseTestDir = '<rootDir>/src/__tests__/server_app'
 
 /** @type {import("jest").Config} **/
 module.exports = {

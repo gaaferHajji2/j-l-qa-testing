@@ -10,6 +10,8 @@ type JafarType = {
 describe("Database test suite", () => {
     let sut: DataBase<JafarType>
     let JafarId = "Jafar-001"
+    let obj1 = { id: '', name: "Jafar Loka", age: 26}
+    let obj2 = { id: '', name: "Jafar Loka 002", age: 26}
 
     beforeEach(() => {
         sut = new DataBase<JafarType>()
@@ -47,5 +49,18 @@ describe("Database test suite", () => {
         jest.spyOn(Jafar_Test, 'generateRandomId').mockImplementationOnce(() => JafarId)
         let t1 = await sut.insert({ id: '', name: "Jafar Loka", age: 26})
         expect(await sut.getBy('id', JafarId)).toEqual({ id: JafarId, name: "Jafar Loka", age: 26})
+    })
+
+    it('Get elements after insert', async () => {
+        let t1 = await sut.insert(obj1)
+        let t2 = await sut.insert(obj2)
+        obj1.id = t1
+        obj2.id = t2
+        let actual = [obj1, obj2]
+        let res = await sut.findAllBy('age', 26)
+
+        expect(await sut.getAllElements()).toHaveLength(2)
+        expect(res).toBeDefined()
+        expect(res).toEqual(actual)
     })
 })

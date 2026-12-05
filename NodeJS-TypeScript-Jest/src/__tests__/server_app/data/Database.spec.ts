@@ -32,5 +32,6 @@ describe("Database test suite", () => {
         expect(await sut.getAllElements()).toHaveLength(1)
         expect(t1).toBeDefined()
         expect(t1).toEqual(JafarId)
+        expect(await sut.getAllElements()).toContainEqual({ id: JafarId, name: "Jafar Loka", age: 26})
     })
 })

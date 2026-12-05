@@ -173,38 +173,37 @@ def on_locust_quitting(environment, **kwargs):
     
     logger.info("Shutdown complete")
 
+@events.request.add_listener
+def handle_request_failure(request_type, name, response_time, response_length, exception, context, **kwargs):
+    """
+        Hook called after each request. Logs errors to Redis.
+    """
+        # Only log errors (when exception occurs or status code >= 400)
+    if exception or (hasattr(kwargs.get('response'), 'status_code') and kwargs['response'].status_code >= 400):
+        error_data = {
+            "user_id": "Jafar-001",
+            "request_url": name,
+            "request_type": request_type,
+            "status_code": kwargs['response'].status_code if hasattr(kwargs.get('response'), 'status_code') else None,
+            "response_time": response_time,
+            "error_type": type(exception).__name__ if exception else "HTTP_ERROR",
+            "error_message": str(exception) if exception else f"HTTP {kwargs['response'].status_code}",
+            "test_name": "Jafar-Test-001",
+            "timestamp": time.time()
+        }
+            
+        try:
+            redis_client.add_error_log(error_data)
+            logger.debug(f"Logged error to Redis: {error_data['error_type']}")
+        except Exception as e:
+            logger.error(f"Failed to log error to Redis: {e}")
+
 
 class ErrorLoggingUser(HttpUser):
     """
     Locust user class that logs errors to Redis Streams
     """
-    wait_time = between(1, 3)
-    
-    def on_request(self, request_type, name, response_time, response_length, exception, **kwargs):
-        """
-        Hook called after each request. Logs errors to Redis.
-        """
-        # Only log errors (when exception occurs or status code >= 400)
-        if exception or (hasattr(kwargs.get('response'), 'status_code') and 
-                        kwargs['response'].status_code >= 400):
-            
-            error_data = {
-                "user_id": self.environment.runner.user_classes[0].__name__ if self.environment.runner else "unknown",
-                "request_url": name,
-                "request_type": request_type,
-                "status_code": kwargs['response'].status_code if hasattr(kwargs.get('response'), 'status_code') else None,
-                "response_time": response_time,
-                "error_type": type(exception).__name__ if exception else "HTTP_ERROR",
-                "error_message": str(exception) if exception else f"HTTP {kwargs['response'].status_code}",
-                "test_name": self.__class__.__name__,
-                "timestamp": time.time()
-            }
-            
-            try:
-                redis_client.add_error_log(error_data)
-                logger.debug(f"Logged error to Redis: {error_data['error_type']}")
-            except Exception as e:
-                logger.error(f"Failed to log error to Redis: {e}")
+    wait_time = between(1, 3)        
     
     @task(3)
     def get_homepage(self):

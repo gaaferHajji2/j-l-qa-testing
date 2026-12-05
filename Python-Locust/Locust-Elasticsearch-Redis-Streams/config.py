@@ -12,9 +12,9 @@ REDIS_CONSUMER_GROUP = os.getenv("REDIS_CONSUMER_GROUP", "log_consumer")
 REDIS_CONSUMER_NAME = os.getenv("REDIS_CONSUMER_NAME", "consumer_1")
 
 # Elasticsearch Configuration
-ELASTIC_HOST = os.getenv("ELASTIC_HOST", "https://localhost:9200")
-ELASTIC_USER = os.getenv("ELASTIC_USER", "elastic")
-ELASTIC_PASSWORD = os.getenv("ELASTIC_PASSWORD", "")
+ELASTICSEARCH_HOST = os.getenv("ELASTIC_HOST", "https://localhost:9200")
+ELASTICSEARCH_USER = os.getenv("ELASTIC_USER", "elastic")
+ELASTICSEARCH_PASSWORD = os.getenv("ELASTIC_PASSWORD", "")
 ELASTICSEARCH_INDEX = os.getenv("ELASTICSEARCH_INDEX", "locust_error_logs")
 
 # Locust Configuration

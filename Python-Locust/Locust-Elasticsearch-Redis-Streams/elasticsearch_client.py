@@ -1,7 +1,7 @@
 import logging
 from typing import Dict, Any, List
 from elasticsearch import Elasticsearch
-from config import ELASTICSEARCH_HOST, ELASTIC_USER, ELASTIC_PASSWORD, ELASTICSEARCH_INDEX
+from config import ELASTICSEARCH_HOST, ELASTICSEARCH_USER, ELASTICSEARCH_PASSWORD, ELASTICSEARCH_INDEX
 
 logger = logging.getLogger(__name__)
 
@@ -12,7 +12,7 @@ class ElasticsearchClient:
     def __init__(self):
         self.es_client = Elasticsearch(
             hosts=[ELASTICSEARCH_HOST],
-            basic_auth=(ELASTIC_USER, ELASTIC_PASSWORD),
+            basic_auth=(ELASTICSEARCH_USER, ELASTICSEARCH_PASSWORD),
             verify_certs=False,
             ssl_show_warn=False
         )

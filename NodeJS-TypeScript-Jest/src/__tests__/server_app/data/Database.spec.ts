@@ -26,7 +26,15 @@ describe("Database test suite", () => {
         expect(t1).toBeDefined()
     })
 
-    it('should return an ID after adding -- With Mocking To Generate ID Method', async () => {
+    it('Checking ID -- With Mocking To Generate ID Method', async () => {
+        jest.spyOn(Jafar_Test, 'generateRandomId').mockImplementationOnce(() => JafarId)
+        let t1 = await sut.insert({ id: '', name: "Jafar Loka", age: 26})
+        expect(await sut.getAllElements()).toHaveLength(1)
+        expect(t1).toBeDefined()
+        expect(t1).toEqual(JafarId)
+    })
+
+    it('Checking elements array -- With Mocking To Generate ID Method', async () => {
         jest.spyOn(Jafar_Test, 'generateRandomId').mockImplementationOnce(() => JafarId)
         let t1 = await sut.insert({ id: '', name: "Jafar Loka", age: 26})
         expect(await sut.getAllElements()).toHaveLength(1)

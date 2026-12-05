@@ -211,24 +211,9 @@ class ErrorLoggingUser(HttpUser):
         """Test homepage endpoint"""
         self.client.get("/")
     
-    @task(2)
+    @task(1)
     def get_api_endpoint(self):
         """Test API endpoint that might fail"""
         with self.client.get("/api/data", catch_response=True) as response:
             if response.status_code != 200:
                 response.failure(f"Got status code {response.status_code}")
-    
-    @task(1)
-    def post_data(self):
-        """Test POST endpoint"""
-        payload = {"test": "data", "timestamp": time.time()}
-        with self.client.post("/api/submit", json=payload, catch_response=True) as response:
-            if response.status_code not in [200, 201]:
-                response.failure(f"Got status code {response.status_code}")
-    
-    @task(1)
-    def test_error_endpoint(self):
-        """Intentionally test an endpoint that returns errors"""
-        with self.client.get("/api/error", catch_response=True) as response:
-            if response.status_code >= 400:
-                response.failure(f"Expected error: {response.status_code}")

@@ -19,7 +19,7 @@ export class DataBase<T extends ObjectWithId> {
         return this.elements.find(x => x[argName] === argValue)
     }
 
-    public async findAllBy(argName: string, argValue: string) {
+    public async findAllBy(argName: string, argValue: any) {
         // @ts-ignore
 
         return this.elements.filter(x => x[argName] === argValue)

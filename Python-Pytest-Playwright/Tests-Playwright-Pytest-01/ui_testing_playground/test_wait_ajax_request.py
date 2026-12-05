@@ -1,6 +1,5 @@
 from playwright.sync_api import Page, expect
 
-
 def test_ajax_request(page: Page):
     page.goto('http://www.uitestingplayground.com/ajax')
     button = page.get_by_role('button', name='Button Triggering AJAX Request')

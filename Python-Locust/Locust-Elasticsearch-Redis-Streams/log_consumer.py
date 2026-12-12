@@ -102,12 +102,25 @@ class LogConsumer:
             except (json.JSONDecodeError, TypeError):
                 log_entry[key] = value
         
-        # Ensure timestamp is properly formatted for Elasticsearch
+        # Ensure timestamp is properly formatted
         if 'timestamp' in log_entry:
-            try:
-                log_entry['@timestamp'] = float(log_entry['timestamp'])
-            except (ValueError, TypeError):
-                log_entry['@timestamp'] = time.time()
+            ts = log_entry['timestamp']
+            
+            # Handle different timestamp formats
+            if isinstance(ts, (int, float)):
+                from datetime import datetime, timezone
+                
+                if ts > 1e12:  # Already milliseconds
+                    dt = datetime.fromtimestamp(ts / 1000, tz=timezone.utc)
+                else:  # Seconds
+                    dt = datetime.fromtimestamp(ts, tz=timezone.utc)
+                
+                # Store as ISO format for Elasticsearch
+                log_entry['@timestamp'] = dt.isoformat()
+                
+            elif isinstance(ts, str):
+                # Already a string (ISO format or other)
+                log_entry['@timestamp'] = ts
         
         return log_entry
     

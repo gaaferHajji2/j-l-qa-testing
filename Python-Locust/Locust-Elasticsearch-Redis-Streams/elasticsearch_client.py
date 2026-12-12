@@ -27,7 +27,7 @@ class ElasticsearchClient:
                     "properties": {
                         "timestamp": {
                             "type": "date",
-                            "format": "epoch_millis"  # Explicitly specify format
+                            "format": "strict_date_optional_time||epoch_second||epoch_millis"  # Explicitly specify format
                         },
                         "user_id": {"type": "keyword"},
                         "request_url": {"type": "keyword"},

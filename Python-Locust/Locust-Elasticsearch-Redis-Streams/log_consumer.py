@@ -76,7 +76,7 @@ class LogConsumer:
             
             # Bulk insert to Elasticsearch
             if logs_to_insert:
-                success = self.es_client.bulk_insert_logs(logs_to_insert)
+                success, errors = self.es_client.bulk_insert_logs(logs_to_insert)
                 if success:
                     # Acknowledge all processed messages
                     for msg_id in processed_ids:
@@ -86,6 +86,7 @@ class LogConsumer:
                     logger.info(f"Processed {len(logs_to_insert)} logs (Total: {self.total_processed})")
                 else:
                     logger.warning("Failed to insert logs to Elasticsearch, messages will be retried")
+                    logger.warning(f"Errors during bulk insert: {errors}")
             
         except Exception as e:
             logger.error(f"Error processing batch: {e}")

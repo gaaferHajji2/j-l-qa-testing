@@ -5,9 +5,8 @@ Run this separately or as part of the test infrastructure.
 import json
 import time
 import signal
-import sys
 import logging
-from typing import List, Dict, Any
+from typing import Dict, Any
 from redis_client import RedisStreamClient
 from elasticsearch_client import ElasticsearchClient
 

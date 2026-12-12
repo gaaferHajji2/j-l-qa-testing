@@ -69,10 +69,10 @@ def on_request(request_type, name, response_time, response_length, exception, co
             "locust_run_id": "Jafar-Test-001"
         }
             
-    try:
-        redis_client.add_error_log(error_data)
-    except Exception as e:
-        logger.error(f"Failed to log error to Redis: {e}")
+        try:
+            redis_client.add_error_log(error_data)
+        except Exception as e:
+            logger.error(f"Failed to log error to Redis: {e}")
 
 class ErrorLoggingUser(HttpUser):
     """

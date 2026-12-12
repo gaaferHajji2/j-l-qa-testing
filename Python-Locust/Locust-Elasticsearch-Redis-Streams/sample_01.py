@@ -3,7 +3,6 @@ Locust performance test file with Redis error logging.
 Does NOT include consumer logic - that's handled by log_consumer.py
 """
 import time
-import json
 import logging
 from locust import HttpUser, task, between, events
 from redis_client import RedisStreamClient
@@ -38,7 +37,7 @@ def on_locust_quitting(environment, **kwargs):
         redis_client.cleanup()
 
 @events.request.add_listener
-def on_request(self, request_type, name, response_time, response_length, exception, **kwargs):  
+def on_request(request_type, name, response_time, response_length, exception, context, **kwargs):  
     """   Hook called after each request. Logs errors to Redis.  """   # Check if we should log this as an error  should_log = False    status_code = None  error_msg = None  error_type = None
     if exception:
         should_log = True
@@ -54,16 +53,16 @@ def on_request(self, request_type, name, response_time, response_length, excepti
 
     if should_log and redis_client:
         error_data = {
-            "user_class": self.__class__.__name__,
+            "user_class": "Jafar-001",
             "request_url": name,
             "request_type": request_type,
             "status_code": status_code,
             "response_time_ms": response_time,
             "error_type": error_type,
             "error_message": error_msg,
-            "test_name": self.__class__.__name__,
+            "test_name": "Jafar-Test-001",
             "timestamp": time.time(),
-            "locust_run_id": getattr(self.environment.runner, 'run_id', 'unknown')
+            "locust_run_id": "Jafar-Test-001"
         }
             
     try:

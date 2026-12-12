@@ -25,7 +25,10 @@ class ElasticsearchClient:
             mapping = {
                 "mappings": {
                     "properties": {
-                        "timestamp": {"type": "date"},
+                        "timestamp": {
+                            "type": "date",
+                            "format": "epoch_millis"  # Explicitly specify format
+                        },
                         "user_id": {"type": "keyword"},
                         "request_url": {"type": "keyword"},
                         "status_code": {"type": "keyword"},

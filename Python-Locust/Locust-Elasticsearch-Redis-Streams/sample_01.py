@@ -2,7 +2,7 @@
 Locust performance test file with Redis error logging.
 Does NOT include consumer logic - that's handled by log_consumer.py
 """
-import time
+from datetime import datetime, timezone
 import logging
 from locust import HttpUser, task, between, events
 from redis_client import RedisStreamClient
@@ -65,7 +65,7 @@ def on_request(request_type, name, response_time, response_length, exception, co
             "error_type": error_type,
             "error_message": error_msg,
             "test_name": "Jafar-Test-001",
-            "timestamp": time.time(),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
             "locust_run_id": "Jafar-Test-001"
         }
             

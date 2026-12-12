@@ -28,7 +28,7 @@ class ElasticsearchClient:
                         "timestamp": {"type": "date"},
                         "user_id": {"type": "keyword"},
                         "request_url": {"type": "keyword"},
-                        "status_code": {"type": "integer"},
+                        "status_code": {"type": "keyword"},
                         "error_type": {"type": "keyword"},
                         "error_message": {"type": "text"},
                         "response_time": {"type": "float"},
@@ -79,7 +79,7 @@ class ElasticsearchClient:
             if errors:
                 logger.warning(f"Errors during bulk insert: {errors}")
             
-            return len(errors) == 0
+            return len(errors) == 0, errors
         except Exception as e:
             logger.error(f"Failed to bulk insert logs: {e}")
             return False

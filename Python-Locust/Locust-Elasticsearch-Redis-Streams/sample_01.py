@@ -1,11 +1,12 @@
+"""
+Locust performance test file with Redis error logging.
+Does NOT include consumer logic - that's handled by log_consumer.py
+"""
 import time
 import json
-import signal
-import threading
 import logging
 from locust import HttpUser, task, between, events
 from redis_client import RedisStreamClient
-from elasticsearch_client import ElasticsearchClient
 
 # Configure logging
 logging.basicConfig(
@@ -14,203 +15,75 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# Global instances
+# Global Redis client (shared across all users)
 redis_client = None
-es_client = None
-flush_thread = None
-shutdown_event = threading.Event()
 
 
-def initialize_clients():
-    """Initialize Redis and Elasticsearch clients"""
-    global redis_client, es_client
-    redis_client = RedisStreamClient()
-    es_client = ElasticsearchClient()
-    logger.info("Redis and Elasticsearch clients initialized")
-
-
-def flush_logs_to_elasticsearch():
-    """
-    Background thread that periodically flushes logs from Redis to Elasticsearch
-    """
-    logger.info("Starting log flush thread")
-    
-    while not shutdown_event.is_set():
-        try:
-            # Read messages from Redis Stream
-            messages = redis_client.read_pending_messages(count=50)
-            
-            if messages:
-                logs_to_insert = []
-                
-                for message_id, message_data in messages:
-                    try:
-                        # Parse the message data
-                        log_entry = {}
-                        for key, value in message_data.items():
-                            try:
-                                # Try to parse JSON values
-                                log_entry[key] = json.loads(value)
-                            except (json.JSONDecodeError, TypeError):
-                                log_entry[key] = value
-                        
-                        # Ensure timestamp is properly formatted
-                        if 'timestamp' in log_entry:
-                            log_entry['@timestamp'] = float(log_entry['timestamp'])
-                        
-                        logs_to_insert.append(log_entry)
-                        
-                        # Acknowledge the message
-                        redis_client.acknowledge_message(message_id.decode() if isinstance(message_id, bytes) else message_id)
-                        
-                    except Exception as e:
-                        logger.error(f"Error processing message {message_id}: {e}")
-                
-                # Bulk insert to Elasticsearch
-                if logs_to_insert:
-                    es_client.bulk_insert_logs(logs_to_insert)
-                    logger.info(f"Flushed {len(logs_to_insert)} logs to Elasticsearch")
-            
-        except Exception as e:
-            logger.error(f"Error in flush thread: {e}")
-        
-        # Wait before next flush (check every 2 seconds or if shutdown is requested)
-        shutdown_event.wait(timeout=2)
-    
-    # Final flush when shutting down
-    logger.info("Performing final flush before shutdown...")
-    final_flush()
-
-
-def final_flush():
-    """Perform a final flush of all remaining logs"""
-    try:
-        max_attempts = 10
-        attempt = 0
-        
-        while attempt < max_attempts:
-            messages = redis_client.read_pending_messages(count=100)
-            
-            if not messages:
-                logger.info("No more messages to flush")
-                break
-            
-            logs_to_insert = []
-            for message_id, message_data in messages:
-                try:
-                    log_entry = {}
-                    for key, value in message_data.items():
-                        try:
-                            log_entry[key] = json.loads(value)
-                        except (json.JSONDecodeError, TypeError):
-                            log_entry[key] = value
-                    
-                    if 'timestamp' in log_entry:
-                        log_entry['@timestamp'] = float(log_entry['timestamp'])
-                    
-                    logs_to_insert.append(log_entry)
-                    redis_client.acknowledge_message(
-                        message_id.decode() if isinstance(message_id, bytes) else message_id
-                    )
-                except Exception as e:
-                    logger.error(f"Error processing message during final flush: {e}")
-            
-            if logs_to_insert:
-                es_client.bulk_insert_logs(logs_to_insert)
-                logger.info(f"Final flush: Inserted {len(logs_to_insert)} logs")
-            
-            attempt += 1
-            time.sleep(0.5)
-        
-        remaining = redis_client.get_stream_length()
-        logger.info(f"Final flush complete. Remaining messages in stream: {remaining}")
-        
-    except Exception as e:
-        logger.error(f"Error during final flush: {e}")
-
-
-def signal_handler(signum, frame):
-    """Handle Ctrl+C signal"""
-    logger.info(f"Received signal {signum}. Initiating graceful shutdown...")
-    shutdown_event.set()
-
-
-def start_flush_thread():
-    """Start the background flush thread"""
-    global flush_thread
-    flush_thread = threading.Thread(target=flush_logs_to_elasticsearch, daemon=True)
-    flush_thread.start()
-    logger.info("Flush thread started")
-
-
-# Register event handlers
 @events.init.add_listener
 def on_locust_init(environment, **kwargs):
-    """Initialize when Locust starts"""
-    initialize_clients()
-    start_flush_thread()
-    
-    # Register signal handler for graceful shutdown
-    signal.signal(signal.SIGINT, signal_handler)
-    signal.signal(signal.SIGTERM, signal_handler)
+    """Initialize Redis client when Locust starts"""
+    global redis_client
+    redis_client = RedisStreamClient()
+    logger.info("Redis client initialized for error logging")
 
 
 @events.quitting.add_listener
 def on_locust_quitting(environment, **kwargs):
-    """Handle Locust shutdown"""
-    logger.info("Locust is quitting. Triggering final flush...")
-    shutdown_event.set()
-    
-    # Wait for flush thread to complete
-    if flush_thread and flush_thread.is_alive():
-        flush_thread.join(timeout=10)
-    
-    # Cleanup connections
+    """Cleanup when Locust stops"""
+    global redis_client
     if redis_client:
+        stream_length = redis_client.get_stream_length()
+        logger.info(f"Locust stopping. Messages remaining in Redis Stream: {stream_length}")
+        logger.info("Note: Run log_consumer.py to flush remaining messages to Elasticsearch")
         redis_client.cleanup()
-    if es_client:
-        es_client.close()
-    
-    logger.info("Shutdown complete")
 
 @events.request.add_listener
-def handle_request_failure(request_type, name, response_time, response_length, exception, context, **kwargs):
-    """
-        Hook called after each request. Logs errors to Redis.
-    """
-        # Only log errors (when exception occurs or status code >= 400)
-    if exception or (hasattr(kwargs.get('response'), 'status_code') and kwargs['response'].status_code >= 400):
+def on_request(self, request_type, name, response_time, response_length, exception, **kwargs):  
+    """   Hook called after each request. Logs errors to Redis.  """   # Check if we should log this as an error  should_log = False    status_code = None  error_msg = None  error_type = None
+    if exception:
+        should_log = True
+        error_type = type(exception).__name__
+        error_msg = str(exception)  
+
+    elif hasattr(kwargs.get('response'), 'status_code'):
+        status_code = kwargs['response'].status_code
+        if status_code >= 400:
+            should_log = True
+            error_type = "HTTP_ERROR"
+            error_msg = f"HTTP {status_code}"
+
+    if should_log and redis_client:
         error_data = {
-            "user_id": "Jafar-001",
+            "user_class": self.__class__.__name__,
             "request_url": name,
             "request_type": request_type,
-            "status_code": kwargs['response'].status_code if hasattr(kwargs.get('response'), 'status_code') else None,
-            "response_time": response_time,
-            "error_type": type(exception).__name__ if exception else "HTTP_ERROR",
-            "error_message": str(exception) if exception else f"HTTP {kwargs['response'].status_code}",
-            "test_name": "Jafar-Test-001",
-            "timestamp": time.time()
+            "status_code": status_code,
+            "response_time_ms": response_time,
+            "error_type": error_type,
+            "error_message": error_msg,
+            "test_name": self.__class__.__name__,
+            "timestamp": time.time(),
+            "locust_run_id": getattr(self.environment.runner, 'run_id', 'unknown')
         }
             
-        try:
-            redis_client.add_error_log(error_data)
-            logger.debug(f"Logged error to Redis: {error_data['error_type']}")
-        except Exception as e:
-            logger.error(f"Failed to log error to Redis: {e}")
-
+    try:
+        redis_client.add_error_log(error_data)
+    except Exception as e:
+        logger.error(f"Failed to log error to Redis: {e}")
 
 class ErrorLoggingUser(HttpUser):
     """
-    Locust user class that logs errors to Redis Streams
+    Locust user class that logs errors to Redis Streams.
+    Errors are queued in Redis and consumed by a separate service.
     """
-    wait_time = between(1, 3)        
-    
+    wait_time = between(1, 3)
+        
     @task(3)
     def get_homepage(self):
         """Test homepage endpoint"""
         self.client.get("/")
     
-    @task(1)
+    @task(2)
     def get_api_endpoint(self):
         """Test API endpoint that might fail"""
         with self.client.get("/api/data", catch_response=True) as response:

@@ -38,7 +38,11 @@ def on_locust_quitting(environment, **kwargs):
 
 @events.request.add_listener
 def on_request(request_type, name, response_time, response_length, exception, context, **kwargs):  
-    """   Hook called after each request. Logs errors to Redis.  """   # Check if we should log this as an error  should_log = False    status_code = None  error_msg = None  error_type = None
+    """   Hook called after each request. Logs errors to Redis.  """   # Check if we should log this as an error  
+    should_log = False    
+    status_code = None  
+    error_msg = None  
+    error_type = None
     if exception:
         should_log = True
         error_type = type(exception).__name__

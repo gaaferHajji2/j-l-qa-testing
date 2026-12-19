@@ -17,14 +17,12 @@ logger = logging.getLogger(__name__)
 # Global Redis client (shared across all users)
 redis_client = None
 
-
 @events.init.add_listener
 def on_locust_init(environment, **kwargs):
     """Initialize Redis client when Locust starts"""
     global redis_client
     redis_client = RedisStreamClient()
     logger.info("Redis client initialized for error logging")
-
 
 @events.quitting.add_listener
 def on_locust_quitting(environment, **kwargs):

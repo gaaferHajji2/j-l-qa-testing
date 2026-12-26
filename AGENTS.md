@@ -4,7 +4,7 @@
 - This is a collection of independent QA/testing tutorial projects and article notes, not a monorepo. There is no root build/test/lint config, CI workflow, `package.json`, or `requirements.txt`.
 - `cd` into the specific example before installing/running anything. Running `pytest` or `jest` from the repo root mixes unrelated configs, bare local imports, and tests that hit live sites.
 - Top-level and subfolder `.md` files are mostly article drafts/tutorials, not docs for the existing code; many reference scripts or services that are not in the repo.
-- `Python-Locust/Locust-Elasticsearch-Kafka/` is empty. Kafka material is only the note `Python-Locust/Locust-Elasticsearch-Kafka-Tips-And-Notes.md`; there is no runnable Kafka sample and `confluent_kafka` is not in `Python-Locust/requirements.txt`.
+- `Python-Locust/Locust-Elasticsearch-Kafka/` is a standalone Locust -> Kafka -> Elasticsearch error-only sample with its own `requirements.txt`; run `python kafka_consumer.py` and `locust -f locustfile.py` from that directory after copying `.env.example` to `.env`. Related Kafka notes are `Python-Locust/Locust-Elasticsearch-Kafka-Tips-And-Notes.md` and `Python-Locust/Use-Kafka-For-Error-Logging.md`; `confluent_kafka` is not in `Python-Locust/requirements.txt`.
 - `.env` is ignored by the root `.gitignore`; copy the relevant `.env.example` to `.env` (never commit). Ignored local `.venv` directories exist in `Python-Locust/.venv`, `Python-Pytest-Playwright/Tests-Playwright-Pytest-01/.venv`, and `Scrapy-Project/e-commerce-practice/.venv`; there is no shared venv.
 
 ## Node / Jest

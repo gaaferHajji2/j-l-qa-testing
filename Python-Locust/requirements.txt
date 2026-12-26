@@ -6,3 +6,4 @@ redis
 gevent
 dotenv
 elasticsearch
+confluent_kafka

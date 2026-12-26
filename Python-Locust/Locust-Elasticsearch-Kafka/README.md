@@ -41,9 +41,6 @@ Successes stay in Locust's own statistics; they are never sent to Kafka or Elast
 Run from this directory (`Python-Locust/Locust-Elasticsearch-Kafka`):
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
 Copy-Item .env.example .env
 # edit .env with your Kafka and Elasticsearch endpoints
 ```
@@ -51,9 +48,6 @@ Copy-Item .env.example .env
 For Linux/macOS:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
 cp .env.example .env
 ```
 
